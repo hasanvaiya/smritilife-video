@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>smritiLife — 30s 2D Motion Graphics Video</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1714;
+      --panel: #16221d;
+      --panel-2: #1d2d27;
+      --border: #283c34;
+      --cream: #faf6ec;
+      --green: #134e3a;
+      --green-light: #22a06b;
+      --sage: #cbe0d3;
+      --text: #eef3ef;
+      --muted: #98aea3;
+      --coral: #e8836b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Hind Siliguri', 'Nirmala UI', sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(34, 160, 107, 0.14), transparent 45%),
+        radial-gradient(circle at 90% 100%, rgba(232, 131, 107, 0.1), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px 28px;
+      gap: 16px;
+    }
+
+    .topbar {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(22, 34, 29, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1b6b4f, #134e3a);
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(203, 224, 211, 0.28);
+      font-weight: 800;
+      color: var(--cream);
+      font-size: 16px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover { background: #263b33; border-color: #3a574c; }
+    .btn:active { transform: scale(0.97); }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #1e8759, #134e3a);
+      border-color: rgba(203, 224, 211, 0.3);
+      color: #fff;
+    }
+    .btn.primary:hover { background: linear-gradient(135deg, #239b66, #165e46); }
+
+    .btn.export {
+      background: var(--cream);
+      color: var(--green);
+      border-color: var(--cream);
+    }
+    .btn.export:hover { background: #fff; }
+    .btn.export:disabled { opacity: 0.65; cursor: wait; }
+
+    .btn.active {
+      background: rgba(34, 160, 107, 0.22);
+      border-color: rgba(34, 160, 107, 0.7);
+      color: #d8f5e5;
+    }
+
+    .workspace {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .stage-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0a100e;
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 360px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    canvas#stage {
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.52);
+      max-width: 100%;
+      max-height: 70vh;
+      width: auto;
+      height: auto;
+      background: var(--cream);
+    }
+
+    .transport {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .time-pill {
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--sage);
+      min-width: 86px;
+      text-align: center;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 8px;
+    }
+
+    input[type="range"]#scrubber {
+      flex: 1;
+      accent-color: var(--green-light);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .scene-pills {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (max-width: 640px) {
+      .scene-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .scene-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .scene-btn strong {
+      display: block;
+      font-size: 11px;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .scene-btn span {
+      font-size: 10.5px;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scene-btn:hover { border-color: #3f6354; color: var(--text); }
+    .scene-btn.current {
+      background: rgba(34, 160, 107, 0.18);
+      border-color: #29a36f;
+      color: #dcf7e8;
+    }
+
+    .side-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-section {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .panel-section:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--green-light); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .file-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px dashed #3d5d4f;
+      background: rgba(29, 45, 39, 0.6);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      color: var(--sage);
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .file-label:hover { background: rgba(34, 160, 107, 0.12); }
+
+    .vo-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-family: 'Hind Siliguri', 'Nirmala UI', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--cream);
+    }
+
+    .status-bar {
+      font-size: 12px;
+      color: var(--sage);
+      background: rgba(34, 160, 107, 0.12);
+      border: 1px solid rgba(34, 160, 107, 0.35);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: none;
+    }
+    .status-bar.show { display: block; }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    body.capture-mode {
+      padding: 0;
+      background: var(--cream);
+      overflow: hidden;
+    }
+    body.capture-mode .topbar,
+    body.capture-mode .side-panel,
+    body.capture-mode .transport { display: none !important; }
+    body.capture-mode .workspace { display: block; max-width: none; margin: 0; }
+    body.capture-mode .stage-card { padding: 0; border: none; border-radius: 0; background: transparent; }
+    body.capture-mode .canvas-wrap { padding: 0; border-radius: 0; background: var(--cream); min-height: 100vh; }
+    body.capture-mode canvas#stage { border-radius: 0; box-shadow: none; max-height: 100vh; max-width: 100vw; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">s</div>
+      <div>
+        <h1>smritiLife — 30s 2D Motion Graphics</h1>
+        <p>Illustrator Vector • After Effects Easing • Synced Bengali Subtitles • Web Audio BGM</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn primary" id="playBtn">▶ Play 30s</button>
+      <button class="btn" id="restartBtn">↺ Restart</button>
+      <button class="btn" id="muteBtn">🔊 Music On</button>
+      <button class="btn export" id="exportBtn">⬇ Export Video (.webm)</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-card">
+      <div class="canvas-wrap">
+        <canvas id="stage" width="1280" height="720"></canvas>
+      </div>
+
+      <div class="transport">
+        <div class="scrubber-row">
+          <div class="time-pill" id="timeDisplay">00.0 / 30.0s</div>
+          <input type="range" id="scrubber" min="0" max="30" step="0.01" value="0" />
+        </div>
+        <div class="scene-pills" id="scenePills">
+          <button class="scene-btn current" data-time="0"><strong>Scene 01 · 0–5s</strong><span>সমস্যা (Hook)</span></button>
+          <button class="scene-btn" data-time="5"><strong>Scene 02 · 5–10s</strong><span>সমাধান + Logo</span></button>
+          <button class="scene-btn" data-time="10"><strong>Scene 03 · 10–17s</strong><span>স্মার্ট রিমাইন্ডার</span></button>
+          <button class="scene-btn" data-time="17"><strong>Scene 04 · 17–23s</strong><span>ফাইল স্টোরেজ</span></button>
+          <button class="scene-btn" data-time="23"><strong>Scene 05 · 23–30s</strong><span>ব্র্যান্ড রিভিল</span></button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="panel-section">
+        <span class="label">Aspect Ratio</span>
+        <div class="seg">
+          <button class="btn active" id="ratio169">16:9 YouTube</button>
+          <button class="btn" id="ratio916">9:16 Reels</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <span class="label">Website Text (End Card)</span>
+        <input type="text" id="websiteInput" value="www.smritilife.com" placeholder="e.g. smritilife.com" />
+        <p class="hint">Type your real domain — it updates live on Scene 05 and in exports.</p>
+      </div>
+
+      <div class="panel-section">
+        <span class="label">Display Options</span>
+        <label class="toggle-row">
+          <span>Burned-in Bengali Subtitles</span>
+          <input type="checkbox" id="subToggle" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Upbeat Electronic BGM + SFX</span>
+          <input type="checkbox" id="bgmToggle" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Paper Grain Texture</span>
+          <input type="checkbox" id="grainToggle" checked />
+        </label>
+      </div>
+
+      <div class="panel-section">
+        <span class="label">Voiceover Audio (Optional)</span>
+        <label class="file-label" for="voFile">
+          <span>🎙 Upload Bengali VO (.mp3 / .wav)</span>
+          <input type="file" id="voFile" accept="audio/*" hidden />
+        </label>
+        <p class="hint" id="voInfo">No voiceover uploaded yet. Built-in BGM + SFX will play and export automatically. Upload your recorded/TTS Bengali voiceover to sync & mix it into the exported video.</p>
+      </div>
+
+      <div class="panel-section">
+        <span class="label">Ready Rendered Files (Direct Download)</span>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <a class="btn" style="text-decoration:none;justify-content:center;" href="./smritiLife-30s-16x9-youtube.mp4" download>🎬 16:9 YouTube MP4 (5.7 MB)</a>
+          <a class="btn" style="text-decoration:none;justify-content:center;" href="./smritiLife-30s-9x16-reels.mp4" download>📱 9:16 Reels / Shorts MP4 (5.6 MB)</a>
+          <a class="btn" style="text-decoration:none;justify-content:center;" href="./smritiLife-voiceover-bn.mp3" download>🎙 Voiceover Only (30s MP3)</a>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <span class="label">Current Voiceover Line</span>
+        <div class="vo-box" id="voScript">"বিলের তারিখটা আবার ভুলে গেছেন? এত কিছু মনে রাখবেন কীভাবে?"</div>
+      </div>
+
+      <div class="status-bar" id="statusBar"></div>
+    </aside>
+  </main>
+
+  <script>
+    (() => {
+      const DURATION = 30.0;
+      const PALETTE = {
+        cream: '#FAF6EC',
+        creamDeep: '#F0E8D7',
+        creamCard: '#FFFDF8',
+        green: '#134E3A',
+        greenMid: '#1C6E52',
+        greenBright: '#24A86B',
+        greenTint: '#E6F1EA',
+        sage: '#C4DACB',
+        sageDark: '#8EB59D',
+        sand: '#F3E1BD',
+        sandDark: '#DFC186',
+        coral: '#ECA18B',
+        coralDark: '#D97559',
+        sky: '#C5DAE1',
+        skyDark: '#8FB2BE',
+        lavender: '#DCD4E7',
+        lavenderDark: '#A89AC0',
+        red: '#D64545',
+        redSoft: '#FBE5E3',
+        ink: '#1A2B24',
+        inkSoft: '#4E6359',
+        line: '#D8D1C2',
+        waBg: '#EDE7DA',
+        waOut: '#D2EBD9',
+        waIn: '#FFFFFF',
+      };
+
+      const SCENES = [
+        {
+          id: 1, start: 0, end: 5,
+          vo: 'বিলের তারিখটা আবার ভুলে গেছেন? এত কিছু মনে রাখবেন কীভাবে?',
+          subs: [
+            { t0: 0.05, t1: 2.65, text: 'বিলের তারিখটা আবার ভুলে গেছেন?', accent: 'ভুলে গেছেন?' },
+            { t0: 2.65, t1: 4.95, text: 'এত কিছু মনে রাখবেন কীভাবে?', accent: 'মনে রাখবেন' },
+          ]
+        },
+        {
+          id: 2, start: 5, end: 10,
+          vo: 'এবার সব এক জায়গায়! আপনার WhatsApp-এ, স্মৃতি লাইফের সাথে।',
+          subs: [
+            { t0: 5.1, t1: 7.4, text: 'এবার সব এক জায়গায়!', accent: 'এক জায়গায়!' },
+            { t0: 7.4, t1: 9.95, text: 'আপনার WhatsApp-এ, স্মৃতি লাইফের সাথে।', accent: 'স্মৃতি লাইফের' },
+          ]
+        },
+        {
+          id: 3, start: 10, end: 17,
+          vo: 'একবার বলে দিন, একবারের জন্য কিংবা প্রতিদিন, প্রতি সপ্তাহে, প্রতি মাসে। মনে করিয়ে দেবে ঠিক সময়ে।',
+          subs: [
+            { t0: 10.1, t1: 12.6, text: 'একবার বলে দিন —', accent: 'একবার' },
+            { t0: 12.6, t1: 15.1, text: 'একবার, প্রতিদিন, প্রতি সপ্তাহে বা প্রতি মাসে।', accent: 'প্রতিদিন' },
+            { t0: 15.1, t1: 16.95, text: 'মনে করিয়ে দেবে ঠিক সময়ে।', accent: 'ঠিক সময়ে' },
+          ]
+        },
+        {
+          id: 4, start: 17, end: 23,
+          vo: 'দরকারি ফাইলও রাখুন এক জায়গায়। প্রয়োজন হলে মেসেজ করেই ফিরে পাবেন।',
+          subs: [
+            { t0: 17.1, t1: 19.9, text: 'দরকারি ফাইলও রাখুন এক জায়গায়।', accent: 'এক জায়গায়' },
+            { t0: 19.9, t1: 22.95, text: 'প্রয়োজন হলে মেসেজ করেই ফিরে পাবেন।', accent: 'মেসেজ করেই' },
+          ]
+        },
+        {
+          id: 5, start: 23, end: 30,
+          vo: 'লিখে বলুন, কিংবা ভয়েস মেসেজে। চারটা অ্যাপের কাজ, এক চ্যাটে। Chat with smritiLife today!',
+          subs: [
+            { t0: 23.1, t1: 25.3, text: 'লিখে বলুন, কিংবা ভয়েস মেসেজে।', accent: 'ভয়েস মেসেজে' },
+            { t0: 25.3, t1: 27.2, text: 'চারটা অ্যাপের কাজ, এক চ্যাটে।', accent: 'এক চ্যাটে' },
+            { t0: 27.2, t1: 29.85, text: 'Chat with smritiLife today!', accent: 'smritiLife' },
+          ]
+        }
+      ];
+
+      // ---------------- State ----------------
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+      const playBtn = document.getElementById('playBtn');
+      const restartBtn = document.getElementById('restartBtn');
+      const muteBtn = document.getElementById('muteBtn');
+      const exportBtn = document.getElementById('exportBtn');
+      const scrubber = document.getElementById('scrubber');
+      const timeDisplay = document.getElementById('timeDisplay');
+      const websiteInput = document.getElementById('websiteInput');
+      const subToggle = document.getElementById('subToggle');
+      const bgmToggle = document.getElementById('bgmToggle');
+      const grainToggle = document.getElementById('grainToggle');
+      const voFile = document.getElementById('voFile');
+      const voInfo = document.getElementById('voInfo');
+      const voScript = document.getElementById('voScript');
+      const statusBar = document.getElementById('statusBar');
+      const ratio169 = document.getElementById('ratio169');
+      const ratio916 = document.getElementById('ratio916');
+      const sceneButtons = Array.from(document.querySelectorAll('.scene-btn'));
+
+      const state = {
+        t: 0,
+        playing: false,
+        aspect: '16:9',
+        website: 'www.smritilife.com',
+        showSubs: true,
+        bgmEnabled: true,
+        grainEnabled: true,
+        lastPerf: 0,
+        exporting: false,
+        voBuffer: null,
+        voUrl: null,
+      };
+
+      // Pre-render subtle paper grain pattern (deterministic)
+      const grainCanvas = document.createElement('canvas');
+      grainCanvas.width = 180;
+      grainCanvas.height = 180;
+      {
+        const gctx = grainCanvas.getContext('2d');
+        const img = gctx.createImageData(180, 180);
+        let seed = 4219;
+        const rand = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed - 1) / 2147483646;
+        };
+        for (let i = 0; i < img.data.length; i += 4) {
+          const v = rand() > 0.5 ? 255 : 30;
+          img.data[i] = v;
+          img.data[i + 1] = v - 4;
+          img.data[i + 2] = v - 10;
+          img.data[i + 3] = Math.floor(rand() * 14);
+        }
+        gctx.putImageData(img, 0, 0);
+      }
+      const grainPattern = ctx.createPattern(grainCanvas, 'repeat');
+
+      // ---------------- Math & Easing ----------------
+      const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const prog = (t, start, dur) => clamp((t - start) / dur, 0, 1);
+      const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
+      const easeInCubic = x => x * x * x;
+      const easeInOutCubic = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      const easeOutExpo = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+      const easeOutBack = (x, s = 1.65) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2);
+      const easeOutElastic = x => {
+        if (x === 0 || x === 1) return x;
+        return Math.pow(2, -9 * x) * Math.sin((x * 10 - 0.75) * (2 * Math.PI) / 3.2) + 1;
+      };
+      const bezier2 = (p0, p1, p2, t) => ({
+        x: (1 - t) * (1 - t) * p0.x + 2 * (1 - t) * t * p1.x + t * t * p2.x,
+        y: (1 - t) * (1 - t) * p0.y + 2 * (1 - t) * t * p1.y + t * t * p2.y,
+      });
+
+      // ---------------- Vector Helpers ----------------
+      function rRect(c, x, y, w, h, r) {
+        r = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      function fillStrokeRR(x, y, w, h, r, fill, stroke, lw = 2.2) {
+        rRect(ctx, x, y, w, h, r);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+      }
+
+      function shadowCard(x, y, w, h, r, fill, stroke = PALETTE.ink, lw = 2.2, shadowOff = 6) {
+        ctx.save();
+        rRect(ctx, x + shadowOff * 0.55, y + shadowOff, w, h, r);
+        ctx.fillStyle = 'rgba(19, 78, 58, 0.11)';
+        ctx.fill();
+        ctx.restore();
+        fillStrokeRR(x, y, w, h, r, fill, stroke, lw);
+      }
+
+      function drawCircle(x, y, r, fill, stroke, lw = 2) {
+        ctx.beginPath();
+        ctx.arc(x, y, Math.max(0.1, r), 0, Math.PI * 2);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+      }
+
+      function drawBackground(W, H, t, tint = PALETTE.cream) {
+        // Warm cream base
+        const grad = ctx.createRadialGradient(W * 0.5, H * 0.42, 40, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+        grad.addColorStop(0, '#FFFDF7');
+        grad.addColorStop(0.65, tint);
+        grad.addColorStop(1, PALETTE.creamDeep);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft editorial dot grid
+        ctx.save();
+        ctx.fillStyle = 'rgba(19, 78, 58, 0.065)';
+        const gap = 42;
+        for (let y = gap / 2; y < H; y += gap) {
+          for (let x = gap / 2; x < W; x += gap) {
+            ctx.beginPath();
+            ctx.arc(x, y, 1.35, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // Ambient soft pastel organic shapes
+        ctx.save();
+        const drift = Math.sin(t * 0.7) * 14;
+        ctx.fillStyle = 'rgba(196, 218, 203, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(W * 0.12 + drift, H * 0.22, W * 0.14, H * 0.18, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(243, 225, 189, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(W * 0.88 - drift, H * 0.78, W * 0.16, H * 0.19, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawGrain(W, H) {
+        if (!state.grainEnabled || !grainPattern) return;
+        ctx.save();
+        ctx.fillStyle = grainPattern;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+
+      function drawTopBadge(W, H, t, label, isAlert = false) {
+        const isV = H > W;
+        const p = easeOutBack(prog(t, 0, 0.45), 1.4);
+        ctx.save();
+        const x = isV ? W / 2 : 52;
+        const y = isV ? 58 : 42;
+        ctx.font = `700 ${isV ? 16 : 14}px "Plus Jakarta Sans", "Hind Siliguri", sans-serif`;
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 42;
+        const ph = 34;
+        ctx.translate(isV ? x : x + pw / 2, y + ph / 2);
+        ctx.scale(p, p);
+        fillStrokeRR(-pw / 2, -ph / 2, pw, ph, 17, isAlert ? PALETTE.redSoft : PALETTE.greenTint, isAlert ? PALETTE.red : PALETTE.green, 1.8);
+        drawCircle(-pw / 2 + 18, 0, 4.5, isAlert ? PALETTE.red : PALETTE.greenBright);
+        ctx.fillStyle = isAlert ? PALETTE.red : PALETTE.green;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, -pw / 2 + 29, 0.5);
+        ctx.restore();
+      }
+
+      // smritiLife Geometric Logo Mark (chat bubble + leaf/memory spark)
+      function drawLogoMark(x, y, size, t = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        const s = size / 100;
+        ctx.scale(s, s);
+
+        // Rounded square tile
+        fillStrokeRR(-48, -48, 96, 96, 26, PALETTE.green, '#0E3B2B', 3);
+
+        // Subtle inner ring accent
+        ctx.strokeStyle = 'rgba(196, 218, 203, 0.25)';
+        ctx.lineWidth = 2;
+        rRect(ctx, -40, -40, 80, 80, 20);
+        ctx.stroke();
+
+        // Chat memory bubble in cream
+        ctx.beginPath();
+        ctx.moveTo(-26, -12);
+        ctx.quadraticCurveTo(-26, -28, 0, -28);
+        ctx.quadraticCurveTo(26, -28, 26, -6);
+        ctx.quadraticCurveTo(26, 16, 2, 16);
+        ctx.lineTo(-10, 16);
+        ctx.lineTo(-24, 27);
+        ctx.lineTo(-20, 11);
+        ctx.quadraticCurveTo(-26, 4, -26, -12);
+        ctx.closePath();
+        ctx.fillStyle = PALETTE.cream;
+        ctx.fill();
+
+        // Inner leaf/spark (memory symbol)
+        const pulse = 1 + Math.sin(t * 3.5) * 0.04;
+        ctx.save();
+        ctx.translate(0, -6);
+        ctx.scale(pulse, pulse);
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.quadraticCurveTo(4, -4, 13, 0);
+        ctx.quadraticCurveTo(4, 4, 0, 13);
+        ctx.quadraticCurveTo(-4, 4, -13, 0);
+        ctx.quadraticCurveTo(-4, -4, 0, -14);
+        ctx.closePath();
+        ctx.fillStyle = PALETTE.greenBright;
+        ctx.fill();
+        drawCircle(0, 0, 3.2, PALETTE.sand);
+        ctx.restore();
+
+        // Small coral notification dot
+        drawCircle(24, -23, 7, PALETTE.coral, PALETTE.green, 2.5);
+        ctx.restore();
+      }
+
+      // Reusable Vector Icons
+      function drawIconCalendar(x, y, s, highlightRed = false) {
+        ctx.save();
+        ctx.translate(x, y);
+        const w = s, h = s * 0.92;
+        shadowCard(-w / 2, -h / 2, w, h, s * 0.16, PALETTE.creamCard, PALETTE.ink, 2.2, 4);
+        // Header strip
+        ctx.save();
+        rRect(ctx, -w / 2, -h / 2, w, h * 0.34, s * 0.16);
+        ctx.clip();
+        ctx.fillStyle = highlightRed ? PALETTE.red : PALETTE.green;
+        ctx.fillRect(-w / 2, -h / 2, w, h * 0.36);
+        ctx.restore();
+        ctx.beginPath();
+        ctx.moveTo(-w / 2, -h / 2 + h * 0.33);
+        ctx.lineTo(w / 2, -h / 2 + h * 0.33);
+        ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 2; ctx.stroke();
+        // Rings
+        fillStrokeRR(-w * 0.28, -h / 2 - s * 0.08, s * 0.1, s * 0.2, s * 0.05, PALETTE.sand, PALETTE.ink, 1.8);
+        fillStrokeRR(w * 0.18, -h / 2 - s * 0.08, s * 0.1, s * 0.2, s * 0.05, PALETTE.sand, PALETTE.ink, 1.8);
+        // Grid dots
+        for (let r = 0; r < 2; r++) {
+          for (let c = 0; c < 3; c++) {
+            const dx = -w * 0.24 + c * w * 0.24;
+            const dy = h * 0.03 + r * h * 0.23;
+            const hot = highlightRed && r === 1 && c === 1;
+            drawCircle(dx, dy, s * (hot ? 0.075 : 0.05), hot ? PALETTE.red : (c === 2 && r === 0 ? PALETTE.coral : PALETTE.sage));
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawIconBill(x, y, s, isOverdue = false) {
+        ctx.save();
+        ctx.translate(x, y);
+        const w = s * 0.86, h = s;
+        // Zigzag paper shape
+        const drawPath = (ox = 0, oy = 0) => {
+          ctx.beginPath();
+          ctx.moveTo(-w / 2 + ox, -h / 2 + 8 + oy);
+          ctx.quadraticCurveTo(-w / 2 + ox, -h / 2 + oy, -w / 2 + 8 + ox, -h / 2 + oy);
+          ctx.lineTo(w / 2 - 8 + ox, -h / 2 + oy);
+          ctx.quadraticCurveTo(w / 2 + ox, -h / 2 + oy, w / 2 + ox, -h / 2 + 8 + oy);
+          ctx.lineTo(w / 2 + ox, h / 2 - 6 + oy);
+          const teeth = 4;
+          for (let i = teeth; i > 0; i--) {
+            ctx.lineTo(-w / 2 + (w / teeth) * (i - 0.5) + ox, h / 2 + 3 + oy);
+            ctx.lineTo(-w / 2 + (w / teeth) * (i - 1) + ox, h / 2 - 6 + oy);
+          }
+          ctx.closePath();
+        };
+        drawPath(3, 5);
+        ctx.fillStyle = 'rgba(19, 78, 58, 0.12)'; ctx.fill();
+        drawPath(0, 0);
+        ctx.fillStyle = isOverdue ? PALETTE.redSoft : PALETTE.sand;
+        ctx.fill();
+        ctx.strokeStyle = isOverdue ? PALETTE.red : PALETTE.ink;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Top bill bar
+        fillStrokeRR(-w * 0.34, -h * 0.34, w * 0.68, h * 0.17, 4, isOverdue ? PALETTE.red : PALETTE.coral, null);
+        // Lines
+        ctx.fillStyle = isOverdue ? 'rgba(214,69,69,0.45)' : 'rgba(26,43,36,0.35)';
+        ctx.fillRect(-w * 0.34, -h * 0.05, w * 0.52, s * 0.06);
+        ctx.fillRect(-w * 0.34, h * 0.1, w * 0.68, s * 0.06);
+        ctx.fillRect(-w * 0.34, h * 0.25, w * 0.4, s * 0.06);
+        ctx.restore();
+      }
+
+      function drawIconTodo(x, y, s) {
+        ctx.save();
+        ctx.translate(x, y);
+        const w = s * 0.9, h = s;
+        shadowCard(-w / 2, -h / 2, w, h, s * 0.14, PALETTE.sky, PALETTE.ink, 2.2, 4);
+        fillStrokeRR(-w * 0.24, -h / 2 - s * 0.08, w * 0.48, s * 0.18, s * 0.06, PALETTE.green, PALETTE.ink, 2);
+        for (let i = 0; i < 3; i++) {
+          const yy = -h * 0.16 + i * h * 0.25;
+          fillStrokeRR(-w * 0.34, yy - s * 0.06, s * 0.14, s * 0.14, 3, i === 0 ? PALETTE.greenBright : PALETTE.creamCard, PALETTE.ink, 1.6);
+          if (i === 0) {
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.3, yy + 1);
+            ctx.lineTo(-w * 0.25, yy + 5);
+            ctx.lineTo(-w * 0.19, yy - 3);
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+          }
+          ctx.fillStyle = PALETTE.inkSoft;
+          ctx.fillRect(-w * 0.12, yy - 2, w * (i === 2 ? 0.34 : 0.46), s * 0.06);
+        }
+        ctx.restore();
+      }
+
+      function drawIconClock(x, y, s, hourAngle = -Math.PI / 2, minAngle = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        drawCircle(3, 5, s * 0.48, 'rgba(19, 78, 58, 0.12)');
+        drawCircle(0, 0, s * 0.48, PALETTE.lavender, PALETTE.ink, 2.2);
+        drawCircle(0, 0, s * 0.38, PALETTE.creamCard, PALETTE.lavenderDark, 1.5);
+        // ticks
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * s * 0.3, Math.sin(a) * s * 0.3);
+          ctx.lineTo(Math.cos(a) * s * 0.35, Math.sin(a) * s * 0.35);
+          ctx.strokeStyle = i % 3 === 0 ? PALETTE.green : PALETTE.inkSoft;
+          ctx.lineWidth = i % 3 === 0 ? 2.4 : 1.2;
+          ctx.stroke();
+        }
+        // hands
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(hourAngle) * s * 0.19, Math.sin(hourAngle) * s * 0.19);
+        ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 3.2; ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(minAngle) * s * 0.27, Math.sin(minAngle) * s * 0.27);
+        ctx.strokeStyle = PALETTE.coralDark; ctx.lineWidth = 2.4; ctx.stroke();
+        drawCircle(0, 0, s * 0.045, PALETTE.green, PALETTE.ink, 1.2);
+        ctx.restore();
+      }
+
+      function drawIconMic(x, y, s, t = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        drawCircle(0, 0, s * 0.5, PALETTE.greenTint, PALETTE.green, 2.2);
+        // capsule
+        fillStrokeRR(-s * 0.11, -s * 0.27, s * 0.22, s * 0.34, s * 0.11, PALETTE.greenBright, PALETTE.ink, 1.8);
+        ctx.beginPath();
+        ctx.arc(0, s * 0.0, s * 0.2, 0.15, Math.PI - 0.15);
+        ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, s * 0.2); ctx.lineTo(0, s * 0.3); ctx.stroke();
+        // wave arcs
+        const pulse = 0.5 + 0.5 * Math.sin(t * 7);
+        ctx.globalAlpha = 0.4 + 0.5 * pulse;
+        ctx.strokeStyle = PALETTE.greenBright; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, -s * 0.06, s * 0.31, -0.5, 0.5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -s * 0.06, s * 0.31, Math.PI - 0.5, Math.PI + 0.5); ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawFileCard(x, y, w, h, kind, label, badgeText = '') {
+        ctx.save();
+        ctx.translate(x, y);
+        const bg = kind === 'nid' ? PALETTE.sage : kind === 'bill' ? PALETTE.sand : PALETTE.coral;
+        const accent = kind === 'nid' ? PALETTE.green : kind === 'bill' ? '#B98324' : PALETTE.coralDark;
+        shadowCard(-w / 2, -h / 2, w, h, 14, PALETTE.creamCard, PALETTE.ink, 2.2, 6);
+
+        // Top stripe
+        ctx.save();
+        rRect(ctx, -w / 2, -h / 2, w, h * 0.3, 14);
+        ctx.clip();
+        ctx.fillStyle = bg;
+        ctx.fillRect(-w / 2, -h / 2, w, h * 0.34);
+        ctx.restore();
+        ctx.beginPath();
+        ctx.moveTo(-w / 2, -h / 2 + h * 0.29);
+        ctx.lineTo(w / 2, -h / 2 + h * 0.29);
+        ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 1.6; ctx.stroke();
+
+        // Title inside header
+        ctx.fillStyle = PALETTE.ink;
+        ctx.font = `800 ${Math.max(11, Math.round(h * 0.135))}px "Plus Jakarta Sans", sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, -w / 2 + 12, -h / 2 + h * 0.15);
+
+        if (kind === 'nid') {
+          // Avatar placeholder
+          fillStrokeRR(-w / 2 + 12, -h / 2 + h * 0.38, w * 0.28, h * 0.45, 7, PALETTE.greenTint, PALETTE.green, 1.5);
+          drawCircle(-w / 2 + 12 + w * 0.14, -h / 2 + h * 0.54, h * 0.085, PALETTE.green);
+          ctx.beginPath();
+          ctx.arc(-w / 2 + 12 + w * 0.14, -h / 2 + h * 0.77, h * 0.11, Math.PI, 0);
+          ctx.fillStyle = PALETTE.green; ctx.fill();
+          // Lines
+          ctx.fillStyle = 'rgba(26,43,36,0.65)';
+          ctx.fillRect(-w / 2 + w * 0.42, -h / 2 + h * 0.43, w * 0.45, 6);
+          ctx.fillStyle = 'rgba(26,43,36,0.32)';
+          ctx.fillRect(-w / 2 + w * 0.42, -h / 2 + h * 0.57, w * 0.36, 5);
+          ctx.fillRect(-w / 2 + w * 0.42, -h / 2 + h * 0.7, w * 0.48, 5);
+        } else if (kind === 'bill') {
+          // Lightning circle + rows
+          drawCircle(-w / 2 + 24, -h / 2 + h * 0.6, 13, PALETTE.sand, accent, 1.5);
+          ctx.beginPath();
+          ctx.moveTo(-w / 2 + 26, -h / 2 + h * 0.51);
+          ctx.lineTo(-w / 2 + 19, -h / 2 + h * 0.61);
+          ctx.lineTo(-w / 2 + 24, -h / 2 + h * 0.61);
+          ctx.lineTo(-w / 2 + 22, -h / 2 + h * 0.69);
+          ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = 'rgba(26,43,36,0.55)';
+          ctx.fillRect(-w / 2 + 46, -h / 2 + h * 0.47, w * 0.5, 6);
+          ctx.fillStyle = 'rgba(26,43,36,0.28)';
+          ctx.fillRect(-w / 2 + 46, -h / 2 + h * 0.61, w * 0.38, 5);
+          ctx.fillStyle = accent;
+          ctx.fillRect(-w / 2 + 46, -h / 2 + h * 0.74, w * 0.28, 7);
+        } else {
+          // Paid checkmark stamp
+          drawCircle(-w / 2 + 24, -h / 2 + h * 0.6, 13, PALETTE.greenTint, PALETTE.green, 1.5);
+          ctx.beginPath();
+          ctx.moveTo(-w / 2 + 18, -h / 2 + h * 0.6);
+          ctx.lineTo(-w / 2 + 23, -h / 2 + h * 0.65);
+          ctx.lineTo(-w / 2 + 31, -h / 2 + h * 0.54);
+          ctx.strokeStyle = PALETTE.green; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.fillStyle = 'rgba(26,43,36,0.55)';
+          ctx.fillRect(-w / 2 + 46, -h / 2 + h * 0.47, w * 0.48, 6);
+          ctx.fillStyle = 'rgba(26,43,36,0.28)';
+          ctx.fillRect(-w / 2 + 46, -h / 2 + h * 0.61, w * 0.4, 5);
+          ctx.fillRect(-w / 2 + 46, -h / 2 + h * 0.74, w * 0.32, 5);
+        }
+
+        if (badgeText) {
+          ctx.font = '700 10.5px "Plus Jakarta Sans", sans-serif';
+          const bw = ctx.measureText(badgeText).width + 16;
+          fillStrokeRR(w / 2 - bw + 6, h / 2 - 14, bw, 22, 11, PALETTE.green, PALETTE.creamCard, 1.8);
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center';
+          ctx.fillText(badgeText, w / 2 - bw / 2 + 6, h / 2 - 3);
+        }
+        ctx.restore();
+      }
+
+      // Reusable 2D Flat-Vector Smartphone (WhatsApp-style UI)
+      function drawPhoneFrame(cx, cy, w, h, drawScreenFn) {
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Soft drop shadow
+        ctx.save();
+        rRect(ctx, -w / 2 + 8, -h / 2 + 16, w, h, w * 0.14);
+        ctx.fillStyle = 'rgba(19, 78, 58, 0.16)';
+        ctx.fill();
+        ctx.restore();
+
+        // Outer body
+        fillStrokeRR(-w / 2, -h / 2, w, h, w * 0.14, PALETTE.ink, '#0D1713', 3);
+
+        // Inner screen clip
+        const pad = w * 0.045;
+        const sw = w - pad * 2;
+        const sh = h - pad * 2;
+        ctx.save();
+        rRect(ctx, -sw / 2, -sh / 2, sw, sh, w * 0.105);
+        ctx.fillStyle = PALETTE.waBg;
+        ctx.fill();
+        ctx.clip();
+
+        // WhatsApp-style header
+        const hh = sh * 0.15;
+        ctx.fillStyle = PALETTE.green;
+        ctx.fillRect(-sw / 2, -sh / 2, sw, hh);
+
+        // Subtle wallpaper dots
+        ctx.fillStyle = 'rgba(19, 78, 58, 0.05)';
+        for (let yy = -sh / 2 + hh + 18; yy < sh / 2 - 40; yy += 24) {
+          for (let xx = -sw / 2 + 16; xx < sw / 2; xx += 24) {
+            ctx.beginPath(); ctx.arc(xx, yy, 1.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Contact avatar & title
+        const ax = -sw / 2 + 28;
+        const ay = -sh / 2 + hh * 0.62;
+        drawLogoMark(ax, ay, 30, state.t);
+        ctx.fillStyle = PALETTE.cream;
+        ctx.font = `700 ${Math.max(12, Math.round(w * 0.064))}px "Plus Jakarta Sans", sans-serif`;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText('smritiLife', ax + 24, ay - 6);
+        ctx.fillStyle = PALETTE.sage;
+        ctx.font = `500 ${Math.max(9, Math.round(w * 0.04))}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillText('● online • assistant', ax + 24, ay + 10);
+
+        // Dynamic screen content
+        if (drawScreenFn) drawScreenFn(sw, sh, hh);
+
+        // Bottom input bar
+        const ih = sh * 0.095;
+        fillStrokeRR(-sw / 2 + 10, sh / 2 - ih - 10, sw - 58, ih, ih / 2, '#fff', 'rgba(19,78,58,0.12)', 1.2);
+        ctx.fillStyle = '#8FA299';
+        ctx.font = `500 ${Math.max(9.5, Math.round(w * 0.042))}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillText('Message or hold mic...', -sw / 2 + 24, sh / 2 - ih / 2 - 10);
+        // Mic button
+        drawCircle(sw / 2 - 26, sh / 2 - ih / 2 - 10, ih * 0.5, PALETTE.greenBright, null);
+        ctx.fillStyle = '#fff';
+        rRect(ctx, sw / 2 - 29, sh / 2 - ih / 2 - 17, 6, 10, 3); ctx.fill();
+        ctx.beginPath(); ctx.arc(sw / 2 - 26, sh / 2 - ih / 2 - 10, 5.5, 0.2, Math.PI - 0.2);
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+
+        ctx.restore();
+
+        // Speaker notch
+        fillStrokeRR(-w * 0.16, -h / 2 + pad + 4, w * 0.32, 7, 3.5, '#0F1B16', null);
+        ctx.restore();
+      }
+
+      function drawChatBubble(x, y, maxW, text, isOut, progress = 1, ticks = true) {
+        if (progress <= 0.01) return;
+        const p = easeOutBack(clamp(progress), 1.3);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(p, p);
+        ctx.font = '600 13px "Plus Jakarta Sans", "Hind Siliguri", sans-serif';
+
+        // Simple word wrap
+        const words = text.split(' ');
+        const lines = [];
+        let line = '';
+        for (const wd of words) {
+          const test = line ? line + ' ' + wd : wd;
+          if (ctx.measureText(test).width > maxW - 26 && line) {
+            lines.push(line);
+            line = wd;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        const lh = 18;
+        const bw = Math.min(maxW, Math.max(...lines.map(l => ctx.measureText(l).width)) + 26);
+        const bh = lines.length * lh + 20;
+
+        const bx = isOut ? -bw : 0;
+        const by = 0;
+        fillStrokeRR(bx, by, bw, bh, 12, isOut ? PALETTE.waOut : PALETTE.waIn, 'rgba(19,78,58,0.12)', 1.2);
+        ctx.fillStyle = PALETTE.ink;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        lines.forEach((ln, idx) => ctx.fillText(ln, bx + 12, by + 9 + idx * lh));
+        if (isOut && ticks) {
+          ctx.fillStyle = '#2B8FD9';
+          ctx.font = '700 10px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText('✓✓', bx + bw - 8, by + bh - 14);
+        }
+        ctx.restore();
+      }
+
+      // ---------------- Scene 01: Problem (0–5s) ----------------
+      function drawBoyAtDesk(cx, cy, scale, t, worried) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+
+        // Soft floor halo
+        ctx.fillStyle = 'rgba(196, 218, 203, 0.48)';
+        ctx.beginPath(); ctx.ellipse(0, 126, 175, 22, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Desk back legs
+        fillStrokeRR(-142, 48, 12, 78, 5, '#B48D64', PALETTE.ink, 2);
+        fillStrokeRR(130, 48, 12, 78, 5, '#B48D64', PALETTE.ink, 2);
+
+        // Chair back
+        fillStrokeRR(-56, -42, 92, 92, 22, PALETTE.sageDark, PALETTE.ink, 2.2);
+
+        // Subtle breathing + worried bounce
+        const breath = Math.sin(t * 2.8) * 2.2;
+        const jolt = worried > 0 ? Math.sin(t * 28) * 2.5 * Math.max(0, 1 - (t - 2.5) * 1.4) : 0;
+
+        ctx.save();
+        ctx.translate(jolt, breath);
+
+        // Torso (muted dark-green sweater/shirt)
+        ctx.beginPath();
+        ctx.moveTo(-48, 48);
+        ctx.quadraticCurveTo(-50, -24, 0, -26);
+        ctx.quadraticCurveTo(50, -24, 48, 48);
+        ctx.closePath();
+        ctx.fillStyle = PALETTE.greenMid; ctx.fill();
+        ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 2.4; ctx.stroke();
+
+        // Cream collar
+        ctx.beginPath();
+        ctx.moveTo(-16, -24); ctx.lineTo(0, -4); ctx.lineTo(16, -24);
+        ctx.fillStyle = PALETTE.cream; ctx.fill(); ctx.stroke();
+
+        // Neck
+        fillStrokeRR(-10, -44, 20, 24, 6, '#DFAB86', PALETTE.ink, 2);
+
+        // Head (tilts slightly when worried)
+        ctx.save();
+        ctx.translate(0, -78);
+        ctx.rotate(lerp(0.02, -0.09, worried));
+
+        // Ears
+        drawCircle(-34, 4, 8, '#DFAB86', PALETTE.ink, 2);
+        drawCircle(34, 4, 8, '#DFAB86', PALETTE.ink, 2);
+        // Face
+        fillStrokeRR(-34, -36, 68, 72, 30, '#E8B794', PALETTE.ink, 2.4);
+
+        // Blush
+        ctx.fillStyle = 'rgba(217, 117, 89, 0.28)';
+        ctx.beginPath(); ctx.ellipse(-18, 12, 8, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(18, 12, 8, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Modern dark hair
+        ctx.beginPath();
+        ctx.moveTo(-36, -6);
+        ctx.quadraticCurveTo(-40, -44, -2, -46);
+        ctx.quadraticCurveTo(36, -46, 37, -14);
+        ctx.quadraticCurveTo(26, -28, 10, -24);
+        ctx.quadraticCurveTo(-12, -20, -26, -26);
+        ctx.quadraticCurveTo(-34, -18, -36, -6);
+        ctx.closePath();
+        ctx.fillStyle = '#1B2420'; ctx.fill();
+        ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 2; ctx.stroke();
+
+        // Eyes
+        const eyeH = worried > 0.3 ? 5.6 : 4.2;
+        ctx.fillStyle = PALETTE.ink;
+        ctx.beginPath(); ctx.ellipse(-12, -1, 3.6, eyeH, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(12, -1, 3.6, eyeH, 0, 0, Math.PI * 2); ctx.fill();
+        drawCircle(-11, -3, 1.3, '#fff');
+        drawCircle(13, -3, 1.3, '#fff');
+
+        // Eyebrows (expressive worry!)
+        ctx.strokeStyle = '#1B2420'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-21, -11 + lerp(0, -4, worried));
+        ctx.lineTo(-6, -12 + lerp(0, -8, worried));
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(21, -11 + lerp(0, -4, worried));
+        ctx.lineTo(6, -12 + lerp(0, -8, worried));
+        ctx.stroke();
+
+        // Mouth
+        ctx.beginPath();
+        if (worried > 0.3) {
+          ctx.ellipse(0, 17, 6.5, 5, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#7A372B'; ctx.fill();
+          ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 2; ctx.stroke();
+        } else {
+          ctx.moveTo(-9, 15);
+          ctx.quadraticCurveTo(0, 12, 9, 16);
+          ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 2.4; ctx.stroke();
+        }
+
+        // Sweat drop when bill overdue
+        if (worried > 0.2) {
+          const dropY = -12 + ((t * 28) % 24);
+          ctx.globalAlpha = clamp(worried);
+          ctx.beginPath();
+          ctx.moveTo(39, dropY - 9);
+          ctx.quadraticCurveTo(46, dropY + 2, 39, dropY + 6);
+          ctx.quadraticCurveTo(32, dropY + 2, 39, dropY - 9);
+          ctx.fillStyle = '#7BBDD6'; ctx.fill();
+          ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+
+        // Right arm raises up in surprise
+        ctx.save();
+        ctx.translate(42, 8);
+        ctx.rotate(lerp(0.55, -0.85, worried));
+        fillStrokeRR(-8, -6, 48, 16, 8, PALETTE.greenMid, PALETTE.ink, 2.2);
+        drawCircle(44, 2, 9, '#E8B794', PALETTE.ink, 2);
+        ctx.restore();
+
+        ctx.restore(); // breathing
+
+        // Desk surface
+        shadowCard(-162, 38, 324, 18, 9, '#C9A276', PALETTE.ink, 2.4, 5);
+
+        // Laptop on desk
+        ctx.save();
+        ctx.translate(-52, 38);
+        fillStrokeRR(-54, -64, 108, 62, 9, PALETTE.sage, PALETTE.ink, 2.2);
+        drawCircle(0, -33, 6, PALETTE.cream, null);
+        fillStrokeRR(-64, -4, 128, 8, 4, PALETTE.green, PALETTE.ink, 2);
+        ctx.restore();
+
+        // Coffee mug
+        ctx.save();
+        ctx.translate(102, 38);
+        fillStrokeRR(-14, -30, 26, 30, 6, PALETTE.coral, PALETTE.ink, 2);
+        ctx.beginPath(); ctx.arc(12, -16, 7, -Math.PI / 2, Math.PI / 2);
+        ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 2; ctx.stroke();
+        // Steam
+        ctx.strokeStyle = 'rgba(19,78,58,0.35)'; ctx.lineWidth = 2;
+        for (let i = 0; i < 2; i++) {
+          const sx = -5 + i * 9;
+          const phase = Math.sin(t * 3 + i * 2) * 4;
+          ctx.beginPath();
+          ctx.moveTo(sx, -35);
+          ctx.quadraticCurveTo(sx + phase, -44, sx - phase * 0.5, -52);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Desk lamp
+        ctx.save();
+        ctx.translate(-134, 38);
+        fillStrokeRR(-18, -6, 36, 8, 4, PALETTE.green, PALETTE.ink, 1.8);
+        ctx.beginPath();
+        ctx.moveTo(-4, -6); ctx.lineTo(-14, -52); ctx.lineTo(14, -84);
+        ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(2, -92); ctx.lineTo(28, -76); ctx.lineTo(10, -64); ctx.lineTo(-6, -82);
+        ctx.closePath();
+        ctx.fillStyle = PALETTE.sand; ctx.fill(); ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function renderScene1(W, H, t) {
+        const isV = H > W;
+        const overdueStart = 2.45;
+        const overdueP = prog(t, overdueStart, 0.35);
+        const worried = easeOutBack(overdueP, 1.2);
+
+        // Subtle camera shake when bill turns red
+        const shakeAmp = t >= overdueStart && t < overdueStart + 0.38 ? (1 - (t - overdueStart) / 0.38) * 7 : 0;
+        ctx.save();
+        if (shakeAmp > 0) {
+          ctx.translate(Math.sin(t * 70) * shakeAmp, Math.cos(t * 60) * shakeAmp * 0.6);
+        }
+
+        drawBackground(W, H, t);
+        drawTopBadge(W, H, t, overdueP > 0.2 ? 'ALERT • DUE DATE MISSED' : 'DAILY CHAOS • 01 / 05', overdueP > 0.2);
+
+        // Exit compression (4.6 - 5.0s)
+        const outP = easeInCubic(prog(t, 4.55, 0.45));
+
+        const deskX = isV ? W * 0.5 : W * 0.52;
+        const deskY = isV ? H * 0.56 : H * 0.60;
+        const deskScale = (isV ? 1.08 : 1.05) * (1 - outP * 0.14);
+
+        // Dotted worry orbit lines
+        ctx.save();
+        ctx.translate(deskX, deskY - 60);
+        ctx.setLineDash([7, 9]);
+        ctx.strokeStyle = overdueP > 0.1 ? 'rgba(214,69,69,0.28)' : 'rgba(19,78,58,0.16)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, isV ? 210 : 300, isV ? 165 : 175, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Big Hook Headline
+        const hookP = easeOutBack(prog(t, 0.02, 0.42), 1.4);
+        ctx.save();
+        const hx = isV ? W * 0.5 : 54;
+        const hy = isV ? 132 : 122;
+        ctx.translate(hx, hy);
+        ctx.scale(hookP, hookP);
+        ctx.textAlign = isV ? 'center' : 'left';
+        ctx.fillStyle = PALETTE.ink;
+        ctx.font = `700 ${isV ? 42 : 44}px "Hind Siliguri", "Nirmala UI", sans-serif`;
+        ctx.fillText('আবার ভুলে গেলেন?', 0, 0);
+        ctx.fillStyle = overdueP > 0.2 ? PALETTE.red : PALETTE.green;
+        ctx.font = `700 ${isV ? 24 : 23}px "Plus Jakarta Sans", "Hind Siliguri", sans-serif`;
+        ctx.fillText(overdueP > 0.2 ? 'Due date passed! Again…' : 'Calendar • Bills • To-do everywhere', 0, isV ? 38 : 34);
+        ctx.restore();
+
+        // Character at desk
+        drawBoyAtDesk(deskX, deskY, deskScale, t, clamp(worried));
+
+        // Floating problem cards
+        const floatItems = [
+          {
+            type: 'cal',
+            x: isV ? W * 0.18 : deskX - 295,
+            y: isV ? H * 0.33 : deskY - 126,
+            s: isV ? 82 : 94, rot: -0.14, delay: 0.15, phase: 0.4,
+          },
+          {
+            type: 'todo',
+            x: isV ? W * 0.82 : deskX + 335,
+            y: isV ? H * 0.32 : deskY - 152,
+            s: isV ? 78 : 88, rot: 0.12, delay: 0.28, phase: 1.7,
+          },
+          {
+            type: 'bill',
+            x: isV ? W * 0.78 : deskX + 265,
+            y: isV ? H * 0.51 : deskY + 66,
+            s: isV ? 88 : 104, rot: 0.08, delay: 0.4, phase: 2.9,
+          },
+          {
+            type: 'note',
+            x: isV ? W * 0.19 : deskX - 275,
+            y: isV ? H * 0.52 : deskY + 56,
+            s: isV ? 76 : 84, rot: -0.1, delay: 0.52, phase: 4.1,
+          },
+        ];
+
+        floatItems.forEach((it) => {
+          const ep = easeOutBack(prog(t, it.delay, 0.5), 1.5);
+          const bob = Math.sin(t * 2.7 + it.phase) * 9;
+          let tx = lerp(it.x, deskX, outP * 0.45);
+          let ty = lerp(it.y + bob, deskY - 50, outP * 0.45);
+          let sc = ep * (1 - outP * 0.35);
+
+          if (it.type === 'bill' && overdueP > 0) {
+            const zoom = easeOutBack(overdueP, 1.5);
+            sc *= 1 + zoom * 0.26;
+            ty -= zoom * 24;
+          }
+
+          ctx.save();
+          ctx.translate(tx, ty);
+          ctx.rotate(it.rot + Math.sin(t * 1.9 + it.phase) * 0.04);
+          ctx.scale(sc, sc);
+
+          if (it.type === 'cal') drawIconCalendar(0, 0, it.s, overdueP > 0.3);
+          else if (it.type === 'todo') drawIconTodo(0, 0, it.s);
+          else if (it.type === 'note') drawIconClock(0, 0, it.s, -1.2 + t * 0.9, t * 4.5);
+          else if (it.type === 'bill') {
+            drawIconBill(0, 0, it.s, overdueP > 0.15);
+            // Floating label above bill
+            const lbl = overdueP > 0.2 ? 'OVERDUE!' : 'BILL DUE';
+            fillStrokeRR(-54, -it.s * 0.72, 108, 28, 14, overdueP > 0.2 ? PALETTE.red : PALETTE.green, PALETTE.creamCard, 2);
+            ctx.fillStyle = '#fff';
+            ctx.font = '800 12px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(lbl, 0, -it.s * 0.72 + 14);
+
+            // Red stamp pop
+            if (overdueP > 0.2) {
+              const stp = easeOutBack(prog(t, overdueStart + 0.06, 0.25), 2.1);
+              ctx.save();
+              ctx.rotate(-0.22);
+              ctx.scale(stp, stp);
+              fillStrokeRR(-44, -14, 88, 28, 6, 'rgba(255,255,255,0.88)', PALETTE.red, 3);
+              ctx.fillStyle = PALETTE.red;
+              ctx.font = '800 13px "Plus Jakarta Sans", sans-serif';
+              ctx.fillText('MISSED!', 0, 1);
+              ctx.restore();
+            }
+          }
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      // ---------------- Scene 02: Solution & Logo Reveal (5–10s) ----------------
+      function renderScene2(W, H, t) {
+        const lt = t - 5.0; // 0 to 5
+        const isV = H > W;
+        drawBackground(W, H, t);
+
+        // Smooth dark-green curved wipe in (0 - 0.65s)
+        if (lt < 0.75) {
+          const wp = easeInOutCubic(prog(lt, 0, 0.75));
+          ctx.save();
+          ctx.fillStyle = PALETTE.green;
+          const r = Math.hypot(W, H) * (1 - wp) * 0.65;
+          if (wp < 0.5) {
+            ctx.beginPath(); ctx.arc(W / 2, H / 2, Math.hypot(W, H) * (wp * 1.4), 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.globalAlpha = 1 - (wp - 0.5) * 2;
+            ctx.fillRect(0, 0, W, H);
+          }
+          ctx.restore();
+        }
+
+        drawTopBadge(W, H, lt, 'ONE SIMPLE CHAT • 02 / 05', false);
+
+        const phoneX = isV ? W * 0.5 : (lt < 2.6 ? W * 0.5 : lerp(W * 0.5, W * 0.30, easeInOutCubic(prog(lt, 2.55, 0.65))));
+        const phoneY = isV ? (lt < 2.6 ? H * 0.48 : lerp(H * 0.48, H * 0.34, easeInOutCubic(prog(lt, 2.55, 0.65)))) : H * 0.49;
+        const phoneScale = easeOutBack(prog(lt, 0.2, 0.6), 1.35) * (isV && lt >= 2.55 ? lerp(1, 0.72, easeInOutCubic(prog(lt, 2.55, 0.65))) : 1);
+
+        // Draw Phone
+        const pw = isV ? 250 : 238;
+        const ph = pw * 1.88;
+        ctx.save();
+        ctx.translate(phoneX, phoneY);
+        ctx.scale(phoneScale, phoneScale);
+        drawPhoneFrame(0, 0, pw, ph, (sw, sh, hh) => {
+          const topY = -sh / 2 + hh + 24;
+          const mergeDone = prog(lt, 1.5, 0.5);
+          if (mergeDone > 0.1) {
+            drawChatBubble(-sw / 2 + 12, topY, sw - 34, 'Everything synced here!', false, mergeDone);
+          }
+          if (lt > 2.2) {
+            drawChatBubble(sw / 2 - 12, topY + 62, sw - 34, '4 apps → 1 chat ✓', true, prog(lt, 2.2, 0.45));
+          }
+          if (lt > 2.8) {
+            // Animated pill chips inside chat
+            const chips = ['Reminders', 'Bills', 'Files', 'Notes'];
+            chips.forEach((c, idx) => {
+              const cp = easeOutBack(prog(lt, 2.8 + idx * 0.1, 0.35), 1.5);
+              if (cp <= 0.01) return;
+              const col = idx % 2, row = Math.floor(idx / 2);
+              const cx = -sw / 2 + 16 + col * 92;
+              const cy = topY + 128 + row * 38;
+              ctx.save();
+              ctx.translate(cx + 42, cy + 14); ctx.scale(cp, cp);
+              fillStrokeRR(-42, -14, 84, 28, 14, PALETTE.creamCard, PALETTE.green, 1.4);
+              ctx.fillStyle = PALETTE.green;
+              ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(c, 0, 1);
+              ctx.restore();
+            });
+          }
+        });
+        ctx.restore();
+
+        // 4 App Icons flying into the phone's WhatsApp chat (0.5s - 2.0s)
+        const origins = isV ? [
+          { x: W * 0.14, y: H * 0.24, kind: 'cal', d: 0.45 },
+          { x: W * 0.86, y: H * 0.24, kind: 'bill', d: 0.6 },
+          { x: W * 0.14, y: H * 0.68, kind: 'todo', d: 0.75 },
+          { x: W * 0.86, y: H * 0.68, kind: 'clock', d: 0.9 },
+        ] : [
+          { x: W * 0.16, y: H * 0.28, kind: 'cal', d: 0.45 },
+          { x: W * 0.84, y: H * 0.28, kind: 'bill', d: 0.6 },
+          { x: W * 0.17, y: H * 0.70, kind: 'todo', d: 0.75 },
+          { x: W * 0.83, y: H * 0.70, kind: 'clock', d: 0.9 },
+        ];
+
+        origins.forEach((o) => {
+          const appear = easeOutBack(prog(lt, o.d - 0.35, 0.35), 1.5);
+          const fly = easeInOutCubic(prog(lt, o.d + 0.15, 0.75));
+          if (fly >= 1) return;
+          const mid = { x: (o.x + phoneX) / 2, y: Math.min(o.y, phoneY) - 70 };
+          const pos = bezier2({ x: o.x, y: o.y }, mid, { x: phoneX, y: phoneY - 30 }, fly);
+          const sc = appear * lerp(1, 0.28, fly);
+
+          // Crisp curved motion trail behind flying icon
+          if (fly > 0.05 && fly < 0.96) {
+            ctx.save();
+            ctx.setLineDash([5, 7]);
+            ctx.strokeStyle = 'rgba(36, 168, 107, 0.35)';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(o.x, o.y);
+            ctx.quadraticCurveTo(mid.x, mid.y, pos.x, pos.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.translate(pos.x, pos.y);
+          ctx.rotate(fly * Math.PI * 0.4);
+          ctx.scale(sc, sc);
+          if (o.kind === 'cal') drawIconCalendar(0, 0, 82);
+          else if (o.kind === 'bill') drawIconBill(0, 0, 86);
+          else if (o.kind === 'todo') drawIconTodo(0, 0, 82);
+          else drawIconClock(0, 0, 80, -1, lt * 6);
+          ctx.restore();
+        });
+
+        // Ripple ring on merge
+        if (lt > 1.4 && lt < 2.6) {
+          const rp = prog(lt, 1.4, 0.9);
+          ctx.save();
+          ctx.globalAlpha = (1 - rp) * 0.65;
+          drawCircle(phoneX, phoneY - 25, lerp(28, 190, easeOutExpo(rp)), null, PALETTE.greenBright, 5 * (1 - rp) + 1);
+          ctx.restore();
+        }
+
+        // smritiLife Logo Reveal (2.7 - 5.0s)
+        if (lt > 2.55) {
+          const rev = easeOutBack(prog(lt, 2.7, 0.6), 1.35);
+          const rx = isV ? W * 0.5 : W * 0.66;
+          const ry = isV ? H * 0.68 : H * 0.46;
+          ctx.save();
+          ctx.translate(rx, ry);
+          ctx.scale(rev, rev);
+
+          // Card pedestal
+          shadowCard(isV ? -215 : -245, -135, isV ? 430 : 490, 270, 28, PALETTE.creamCard, PALETTE.ink, 2.4, 9);
+
+          // Badge top
+          fillStrokeRR(-90, -110, 180, 28, 14, PALETTE.greenTint, PALETTE.green, 1.5);
+          ctx.fillStyle = PALETTE.green;
+          ctx.font = '700 11.5px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('INTRODUCING', 0, -96);
+
+          drawLogoMark(0, -30, 84, t);
+
+          ctx.fillStyle = PALETTE.green;
+          ctx.font = `800 ${isV ? 42 : 48}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText('smritiLife', 0, 46);
+
+          ctx.fillStyle = PALETTE.inkSoft;
+          ctx.font = '600 17px "Plus Jakarta Sans", "Hind Siliguri", sans-serif';
+          ctx.fillText('Your Personal Assistant on WhatsApp', 0, 86);
+
+          // Decorative accent line
+          fillStrokeRR(-60, 108, 120, 6, 3, PALETTE.coral, null);
+          ctx.restore();
+        }
+      }
+
+      // ---------------- Scene 03: Smart Reminder (10–17s) ----------------
+      function renderScene3(W, H, t) {
+        const lt = t - 10.0; // 0 to 7
+        const isV = H > W;
+        drawBackground(W, H, t);
+        drawTopBadge(W, H, lt, 'SMART REMINDERS • 03 / 05', false);
+
+        const phoneX = isV ? W * 0.5 : W * 0.29;
+        const phoneY = isV ? H * 0.43 : H * 0.49;
+        const pw = isV ? 255 : 244;
+        const ph = pw * 1.88;
+
+        // Animated notification shake
+        const notifP = prog(lt, 4.9, 0.55);
+        const bellShake = lt > 4.95 && lt < 5.75 ? Math.sin(lt * 46) * 4 * (1 - (lt - 4.95) / 0.8) : 0;
+
+        // Typing string reveal
+        const fullMsg = 'Remind me tomorrow at 9 AM.';
+        const typedCount = Math.floor(clamp((lt - 0.35) / 1.55) * fullMsg.length);
+        const typedStr = fullMsg.slice(0, typedCount);
+
+        ctx.save();
+        ctx.translate(phoneX + bellShake, phoneY);
+        drawPhoneFrame(0, 0, pw, ph, (sw, sh, hh) => {
+          const topY = -sh / 2 + hh + 24;
+
+          // Outgoing typed message
+          if (lt > 0.3) {
+            drawChatBubble(sw / 2 - 10, topY, sw - 26, typedStr || '…', true, prog(lt, 0.3, 0.25), typedCount >= fullMsg.length);
+          }
+
+          // Typing indicator before reply
+          if (lt > 2.0 && lt < 2.55) {
+            fillStrokeRR(-sw / 2 + 12, topY + 72, 62, 30, 14, '#fff', 'rgba(19,78,58,0.12)', 1.2);
+            for (let i = 0; i < 3; i++) {
+              const dy = Math.sin(lt * 10 + i * 1.3) * 3;
+              drawCircle(-sw / 2 + 28 + i * 14, topY + 87 + dy, 3.5, PALETTE.greenMid);
+            }
+          }
+
+          // Bot confirmation reply
+          if (lt > 2.45) {
+            drawChatBubble(-sw / 2 + 10, topY + 74, sw - 24, 'Got it! Reminder set for Tomorrow, 9:00 AM ✓', false, prog(lt, 2.45, 0.45));
+          }
+
+          // Repeat badge inside chat
+          if (lt > 3.2) {
+            const rp = easeOutBack(prog(lt, 3.2, 0.4), 1.4);
+            ctx.save();
+            ctx.translate(-sw / 2 + 100, topY + 158);
+            ctx.scale(rp, rp);
+            fillStrokeRR(-88, -16, 176, 32, 16, PALETTE.greenTint, PALETTE.green, 1.4);
+            ctx.fillStyle = PALETTE.green;
+            ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('↻ Repeat: Any schedule', 0, 1);
+            ctx.restore();
+          }
+
+          // Push notification banner dropping from top
+          if (notifP > 0) {
+            const np = easeOutBack(notifP, 1.45);
+            const ny = lerp(-sh / 2 - 70, -sh / 2 + 18, np);
+            shadowCard(-sw / 2 + 8, ny, sw - 16, 62, 14, PALETTE.creamCard, PALETTE.green, 2.2, 5);
+            drawCircle(-sw / 2 + 32, ny + 31, 15, PALETTE.coral, PALETTE.ink, 1.5);
+            // Crisp vector bell/clock mark (no OS emoji dependency)
+            drawCircle(-sw / 2 + 32, ny + 31, 8, PALETTE.creamCard, PALETTE.ink, 1.4);
+            ctx.beginPath();
+            ctx.moveTo(-sw / 2 + 32, ny + 31); ctx.lineTo(-sw / 2 + 32, ny + 26);
+            ctx.moveTo(-sw / 2 + 32, ny + 31); ctx.lineTo(-sw / 2 + 36, ny + 31);
+            ctx.strokeStyle = PALETTE.ink; ctx.lineWidth = 1.6; ctx.stroke();
+            ctx.textAlign = 'left';
+            ctx.fillStyle = PALETTE.green; ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('REMINDER • 9:00 AM', -sw / 2 + 54, ny + 21);
+            ctx.fillStyle = PALETTE.ink; ctx.font = '600 12px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('Pay Electricity Bill', -sw / 2 + 54, ny + 40);
+          }
+        });
+        ctx.restore();
+
+        // Right-hand (or below) animated showcase: Headline + Frequency Pills + Calendar & Clock
+        const panelX = isV ? W * 0.5 : W * 0.68;
+        const panelY = isV ? H * 0.72 : H * 0.49;
+
+        // Section Headline
+        const hp = easeOutBack(prog(lt, 0.25, 0.45), 1.3);
+        ctx.save();
+        ctx.translate(panelX, isV ? H * 0.14 : H * 0.20);
+        ctx.scale(hp, hp);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = PALETTE.ink;
+        ctx.font = `700 ${isV ? 34 : 38}px "Hind Siliguri", "Nirmala UI", sans-serif`;
+        ctx.fillText('একবার বলুন, সময়মতো মনে করিয়ে দেবে', 0, 0);
+        ctx.restore();
+
+        // Frequency Pills (Once / Daily / Weekly / Monthly)
+        const freqs = [
+          { en: 'Once', bn: 'একবার', color: PALETTE.sage, d: 2.0 },
+          { en: 'Daily', bn: 'প্রতিদিন', color: PALETTE.sand, d: 2.35 },
+          { en: 'Weekly', bn: 'প্রতি সপ্তাহে', color: PALETTE.sky, d: 2.7 },
+          { en: 'Monthly', bn: 'প্রতি মাসে', color: PALETTE.coral, d: 3.05 },
+        ];
+        freqs.forEach((f, idx) => {
+          const fp = easeOutBack(prog(lt, f.d, 0.42), 1.6);
+          if (fp <= 0.01) return;
+          const active = Math.floor(Math.max(0, lt - 2.0) / 0.9) % 4 === idx;
+          const col = idx % 2;
+          const row = Math.floor(idx / 2);
+          const fx = panelX + (col === 0 ? -115 : 115) * (isV ? 0.9 : 1);
+          const fy = isV ? H * 0.73 + row * 68 : H * 0.34 + row * 72;
+          ctx.save();
+          ctx.translate(fx, fy);
+          ctx.scale(fp * (active ? 1.06 : 1), fp * (active ? 1.06 : 1));
+          shadowCard(-96, -26, 192, 52, 16, active ? PALETTE.green : f.color, PALETTE.ink, active ? 2.6 : 2, 4);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = active ? '#fff' : PALETTE.ink;
+          ctx.font = '800 15px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(f.en, 0, -6);
+          ctx.fillStyle = active ? PALETTE.sage : PALETTE.inkSoft;
+          ctx.font = '600 12.5px "Hind Siliguri", sans-serif';
+          ctx.fillText(f.bn, 0, 12);
+          ctx.restore();
+        });
+
+        // Animated Calendar & Clock cards (big editorial visual)
+        const cardY = isV ? H * 0.87 : H * 0.67;
+        const calP = easeOutBack(prog(lt, 3.2, 0.55), 1.5);
+        const clkP = easeOutBack(prog(lt, 3.55, 0.55), 1.5);
+
+        // Calendar
+        ctx.save();
+        ctx.translate(panelX - 110, cardY);
+        ctx.scale(calP, calP);
+        drawIconCalendar(0, 0, isV ? 92 : 126, false);
+        fillStrokeRR(-54, 48, 108, 28, 14, PALETTE.green, PALETTE.creamCard, 1.8);
+        ctx.fillStyle = '#fff'; ctx.font = '700 11.5px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('TOMORROW', 0, 62);
+        ctx.restore();
+
+        // Clock sweeping to 9:00 AM
+        const sweep = easeInOutCubic(prog(lt, 3.7, 1.2));
+        const hourAng = lerp(-Math.PI / 2, Math.PI, sweep); // sweeps cleanly to 9 o'clock
+        const minAng = lerp(0, Math.PI * 2 * 2 - Math.PI / 2, sweep);
+        ctx.save();
+        ctx.translate(panelX + 110, cardY);
+        ctx.scale(clkP, clkP);
+        drawIconClock(0, 0, isV ? 96 : 132, hourAng, minAng);
+        fillStrokeRR(-48, 48, 96, 28, 14, PALETTE.coralDark, PALETTE.creamCard, 1.8);
+        ctx.fillStyle = '#fff'; ctx.font = '700 11.5px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('9:00 AM', 0, 62);
+
+        // Bell ring waves when notification hits
+        if (notifP > 0.2) {
+          const wp = ((lt - 4.9) % 0.8) / 0.8;
+          ctx.globalAlpha = (1 - wp) * 0.7;
+          drawCircle(0, 0, 68 + wp * 42, null, PALETTE.coralDark, 3.5);
+        }
+        ctx.restore();
+      }
+
+      // ---------------- Scene 04: File Storage (17–23s) ----------------
+      function renderScene4(W, H, t) {
+        const lt = t - 17.0; // 0 to 6
+        const isV = H > W;
+        drawBackground(W, H, t);
+        drawTopBadge(W, H, lt, 'INSTANT FILE VAULT • 04 / 05', false);
+
+        const phoneX = isV ? W * 0.5 : W * 0.50;
+        const phoneY = isV ? H * 0.48 : H * 0.50;
+        const pw = isV ? 255 : 244;
+        const ph = pw * 1.88;
+
+        // Top headline
+        const hp = easeOutBack(prog(lt, 0.15, 0.45), 1.3);
+        ctx.save();
+        ctx.translate(W * 0.5, isV ? 128 : 96);
+        ctx.scale(hp, hp);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = PALETTE.ink;
+        ctx.font = `700 ${isV ? 34 : 38}px "Hind Siliguri", "Nirmala UI", sans-serif`;
+        ctx.fillText(lt < 2.9 ? 'সব দরকারি ফাইল রাখুন সুরক্ষিত' : 'মেসেজ করলেই সাথে সাথে ফিরে পাবেন!', 0, 0);
+        ctx.restore();
+
+        // Phone in center
+        ctx.save();
+        ctx.translate(phoneX, phoneY);
+        drawPhoneFrame(0, 0, pw, ph, (sw, sh, hh) => {
+          const topY = -sh / 2 + hh + 20;
+
+          if (lt > 1.2) {
+            drawChatBubble(-sw / 2 + 12, topY, sw - 26, '✓ 3 files saved safely', false, prog(lt, 1.2, 0.4));
+          }
+          if (lt > 2.8) {
+            drawChatBubble(sw / 2 - 12, topY + 58, sw - 26, 'Send my NID card', true, prog(lt, 2.8, 0.4));
+          }
+          if (lt > 3.7) {
+            drawChatBubble(-sw / 2 + 12, topY + 114, sw - 26, 'Here it is! ✓', false, prog(lt, 3.7, 0.35));
+          }
+          if (lt > 4.0) {
+            const fp = easeOutBack(prog(lt, 4.0, 0.45), 1.4);
+            ctx.save();
+            ctx.translate(0, topY + 202);
+            ctx.scale(fp, fp);
+            drawFileCard(0, 0, 152, 82, 'nid', 'NID_Card.pdf', 'SENT ✓');
+            ctx.restore();
+          }
+        });
+        ctx.restore();
+
+        // 3 File Cards sliding INTO phone (0.35s - 2.6s)
+        const files = [
+          { kind: 'nid', label: 'NID CARD', x: isV ? W * 0.18 : W * 0.17, y: isV ? H * 0.25 : H * 0.34, d: 0.3 },
+          { kind: 'bill', label: 'UTILITY BILL', x: isV ? W * 0.82 : W * 0.83, y: isV ? H * 0.25 : H * 0.38, d: 0.6 },
+          { kind: 'receipt', label: 'FEE RECEIPT', x: isV ? W * 0.19 : W * 0.19, y: isV ? H * 0.72 : H * 0.67, d: 0.9 },
+        ];
+
+        files.forEach((f) => {
+          const pop = easeOutBack(prog(lt, f.d, 0.45), 1.5);
+          const slide = easeInOutCubic(prog(lt, f.d + 0.85, 0.8));
+          if (slide >= 1) return;
+          const x = lerp(f.x, phoneX, slide);
+          const y = lerp(f.y + Math.sin(t * 2.5 + f.d * 3) * 6, phoneY, slide);
+          const sc = pop * lerp(1, 0.25, slide);
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(lerp((f.kind === 'bill' ? 0.08 : -0.08), 0, slide));
+          ctx.scale(sc, sc);
+          drawFileCard(0, 0, 184, 102, f.kind, f.label, slide > 0.2 ? 'SAVING' : '');
+          ctx.restore();
+        });
+
+        // Instant Recall Hero Card bursting BACK OUT of the phone (4.2s - 6.0s)
+        if (lt > 4.15) {
+          const outP = easeOutBack(prog(lt, 4.15, 0.65), 1.55);
+          const targetX = isV ? W * 0.5 : W * 0.80;
+          const targetY = isV ? H * 0.76 : H * 0.51;
+          const x = lerp(phoneX, targetX, easeOutCubic(prog(lt, 4.15, 0.65)));
+          const y = lerp(phoneY + 30, targetY, easeOutCubic(prog(lt, 4.15, 0.65))) + Math.sin(t * 3.1) * 5;
+
+          // Curved dashed return trail
+          ctx.save();
+          ctx.setLineDash([6, 8]);
+          ctx.strokeStyle = PALETTE.greenBright;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(phoneX + (isV ? 0 : pw * 0.45), phoneY + (isV ? ph * 0.4 : 20));
+          ctx.lineTo(x, y);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(lerp(-0.18, 0.04, outP));
+          ctx.scale(outP * (isV ? 1.0 : 1.15), outP * (isV ? 1.0 : 1.15));
+          drawFileCard(0, 0, 210, 118, 'nid', 'NID_Card.pdf', 'FOUND IN 1s ✓');
+          ctx.restore();
+        }
+      }
+
+      // ---------------- Scene 05: Final Brand Reveal (23–30s) ----------------
+      function renderScene5(W, H, t) {
+        const lt = t - 23.0; // 0 to 7
+        const isV = H > W;
+        drawBackground(W, H, t);
+
+        // Phase A: Orbiting phone + Voice/Type badges (0 - 3.0s)
+        const toFinal = easeInOutCubic(prog(lt, 2.55, 0.85));
+
+        if (toFinal < 0.99) {
+          ctx.save();
+          ctx.globalAlpha = 1 - toFinal;
+          drawTopBadge(W, H, lt, '4 APPS IN 1 CHAT • 05 / 05', false);
+
+          const cx = W * 0.5;
+          const cy = isV ? H * 0.47 : H * 0.49;
+
+          // Double orbit ellipses
+          ctx.save();
+          ctx.setLineDash([7, 9]);
+          ctx.strokeStyle = 'rgba(19, 78, 58, 0.2)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, isV ? 215 : 320, isV ? 175 : 175, -0.06, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Orbiting icons
+          const orbitIcons = [
+            { kind: 'cal', a: 0 },
+            { kind: 'bill', a: Math.PI / 3 },
+            { kind: 'mic', a: (2 * Math.PI) / 3 },
+            { kind: 'todo', a: Math.PI },
+            { kind: 'clock', a: (4 * Math.PI) / 3 },
+            { kind: 'nid', a: (5 * Math.PI) / 3 },
+          ];
+          const rx = isV ? 215 : 320;
+          const ry = isV ? 175 : 175;
+
+          const drawOrbitItem = (item) => {
+            const ang = item.a + lt * 0.88;
+            const ox = cx + Math.cos(ang) * rx;
+            const oy = cy + Math.sin(ang) * ry;
+            const depth = 0.8 + 0.24 * (Math.sin(ang) * 0.5 + 0.5);
+            const pop = easeOutBack(prog(lt, 0.12, 0.5), 1.4);
+            ctx.save();
+            ctx.translate(ox, oy);
+            ctx.scale(depth * pop * (1 - toFinal * 0.35), depth * pop * (1 - toFinal * 0.35));
+            if (item.kind === 'cal') drawIconCalendar(0, 0, 74);
+            else if (item.kind === 'bill') drawIconBill(0, 0, 76);
+            else if (item.kind === 'mic') drawIconMic(0, 0, 82, t);
+            else if (item.kind === 'todo') drawIconTodo(0, 0, 74);
+            else if (item.kind === 'clock') drawIconClock(0, 0, 72, -1, t * 5);
+            else drawFileCard(0, 0, 108, 62, 'nid', 'NID');
+            ctx.restore();
+          };
+
+          // Back half
+          orbitIcons.filter(o => Math.sin(o.a + lt * 0.88) < 0).forEach(drawOrbitItem);
+
+          // Center phone with voice waveform
+          const pw = isV ? 225 : 210;
+          const ph = pw * 1.88;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1 - toFinal * 0.2, 1 - toFinal * 0.2);
+          drawPhoneFrame(0, 0, pw, ph, (sw, sh, hh) => {
+            const topY = -sh / 2 + hh + 24;
+            drawChatBubble(sw / 2 - 10, topY, sw - 26, 'Remind me daily 9 AM', true, 1);
+            // Animated voice note bubble
+            fillStrokeRR(-sw / 2 + 12, topY + 68, sw - 28, 48, 14, PALETTE.waIn, 'rgba(19,78,58,0.14)', 1.4);
+            drawCircle(-sw / 2 + 34, topY + 92, 13, PALETTE.greenBright, null);
+            ctx.fillStyle = '#fff'; ctx.beginPath();
+            ctx.moveTo(-sw / 2 + 31, topY + 86); ctx.lineTo(-sw / 2 + 31, topY + 98); ctx.lineTo(-sw / 2 + 40, topY + 92); ctx.closePath(); ctx.fill();
+            for (let i = 0; i < 13; i++) {
+              const bh = 8 + Math.abs(Math.sin(t * 9 + i * 0.85)) * 18;
+              ctx.fillStyle = i < 8 ? PALETTE.green : PALETTE.sageDark;
+              rRect(ctx, -sw / 2 + 54 + i * 8, topY + 92 - bh / 2, 4, bh, 2); ctx.fill();
+            }
+            drawChatBubble(-sw / 2 + 12, topY + 132, sw - 26, 'Saved & scheduled ✓', false, 1);
+          });
+          ctx.restore();
+
+          // Front half
+          orbitIcons.filter(o => Math.sin(o.a + lt * 0.88) >= 0).forEach(drawOrbitItem);
+
+          ctx.restore();
+        }
+
+        // Phase B: Final Clean Brand End Card (2.6s - 7.0s)
+        if (lt > 2.5) {
+          const ep = easeOutBack(prog(lt, 2.7, 0.7), 1.3);
+          const cx = W * 0.5;
+          const cy = H * 0.45;
+
+          ctx.save();
+          ctx.globalAlpha = toFinal;
+
+          // Subtle concentric celebratory rings
+          const ringR = (isV ? 240 : 300) + Math.sin(t * 1.8) * 10;
+          drawCircle(cx, cy, ringR, null, 'rgba(19, 78, 58, 0.08)', 2);
+          drawCircle(cx, cy, ringR * 0.78, null, 'rgba(36, 168, 107, 0.12)', 2);
+
+          // Corner decorative dots
+          const accents = [
+            { x: cx - (isV ? 190 : 340), y: cy - 150, r: 10, c: PALETTE.coral },
+            { x: cx + (isV ? 190 : 340), y: cy - 140, r: 12, c: PALETTE.sageDark },
+            { x: cx - (isV ? 175 : 310), y: cy + 130, r: 13, c: PALETTE.sandDark },
+            { x: cx + (isV ? 185 : 320), y: cy + 125, r: 9, c: PALETTE.greenBright },
+          ];
+          accents.forEach((a, i) => {
+            drawCircle(a.x, a.y + Math.sin(t * 2.2 + i) * 7, a.r * ep, a.c);
+          });
+
+          // Main card content
+          ctx.translate(cx, cy);
+          ctx.scale(ep, ep);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          // Logo Emblem
+          drawLogoMark(0, isV ? -185 : -138, isV ? 104 : 98, t);
+
+          // Wordmark
+          ctx.fillStyle = PALETTE.green;
+          ctx.font = `800 ${isV ? 64 : 68}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText('smritiLife', 0, isV ? -72 : -44);
+
+          // Tagline
+          ctx.fillStyle = PALETTE.ink;
+          ctx.font = `700 ${isV ? 28 : 30}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText('Remember Less. Do More.', 0, isV ? -12 : 12);
+
+          // Subtitle line
+          ctx.fillStyle = PALETTE.inkSoft;
+          ctx.font = `600 ${isV ? 19 : 20}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText('Your Personal Assistant on WhatsApp', 0, isV ? 32 : 52);
+
+          // CTA Button with animated sheen
+          const bw = isV ? 280 : 270;
+          const bh = isV ? 64 : 60;
+          const by = isV ? 98 : 112;
+          const pulse = 1 + Math.sin(t * 4.5) * 0.025;
+          ctx.save();
+          ctx.translate(0, by);
+          ctx.scale(pulse, pulse);
+          shadowCard(-bw / 2, -bh / 2, bw, bh, bh / 2, PALETTE.green, '#0D3829', 2.4, 7);
+
+          // Sheen sweep
+          ctx.save();
+          rRect(ctx, -bw / 2, -bh / 2, bw, bh, bh / 2);
+          ctx.clip();
+          const sx = lerp(-bw, bw, ((lt - 2.7) * 0.55) % 1.8);
+          ctx.fillStyle = 'rgba(255,255,255,0.16)';
+          ctx.beginPath();
+          ctx.moveTo(sx - 24, -bh / 2); ctx.lineTo(sx + 18, -bh / 2);
+          ctx.lineTo(sx - 10, bh / 2); ctx.lineTo(sx - 52, bh / 2);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = PALETTE.cream;
+          ctx.font = `800 ${isV ? 22 : 21}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText('CHAT NOW  →', 0, 1);
+          ctx.restore();
+
+          // Website URL pill
+          const web = (state.website || 'www.smritilife.com').trim();
+          ctx.fillStyle = PALETTE.greenMid;
+          ctx.font = `700 ${isV ? 20 : 19}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText(web, 0, isV ? 168 : 176);
+
+          ctx.restore();
+        }
+      }
+
+      // ---------------- Burned-in Bengali Subtitles ----------------
+      function drawSubtitles(W, H, t) {
+        if (!state.showSubs) return;
+        const scene = SCENES.find(s => t >= s.start && t < s.end) || SCENES[SCENES.length - 1];
+        const sub = scene.subs.find(x => t >= x.t0 && t < x.t1);
+        if (!sub) return;
+
+        const isV = H > W;
+        const inP = easeOutBack(prog(t, sub.t0, 0.25), 1.15);
+        const outP = 1 - easeInCubic(prog(t, sub.t1 - 0.16, 0.16));
+        const alpha = clamp(Math.min(inP, outP));
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = `700 ${isV ? 26 : 25}px "Hind Siliguri", "Plus Jakarta Sans", "Nirmala UI", sans-serif`;
+        const maxW = W - (isV ? 72 : 180);
+        const tw = Math.min(maxW, ctx.measureText(sub.text).width);
+        const pw = tw + 46;
+        const ph = isV ? 58 : 52;
+        const px = W / 2;
+        const py = H - (isV ? 88 : 48);
+
+        ctx.translate(px, py + lerp(10, 0, inP));
+        // Dark green translucent high-contrast caption pill
+        fillStrokeRR(-pw / 2, -ph / 2, pw, ph, ph / 2, 'rgba(19, 46, 36, 0.90)', 'rgba(203, 224, 211, 0.35)', 1.6);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        // Draw text with accent word highlight in warm pastel sand/yellow
+        const idx = sub.accent ? sub.text.indexOf(sub.accent) : -1;
+        if (idx >= 0 && tw < maxW) {
+          const before = sub.text.slice(0, idx);
+          const acc = sub.accent;
+          const after = sub.text.slice(idx + acc.length);
+          const wb = ctx.measureText(before).width;
+          const wa = ctx.measureText(acc).width;
+          const wr = ctx.measureText(after).width;
+          let curX = -(wb + wa + wr) / 2;
+          ctx.textAlign = 'left';
+          ctx.fillStyle = PALETTE.cream; ctx.fillText(before, curX, 1); curX += wb;
+          ctx.fillStyle = '#F7DA8C'; ctx.fillText(acc, curX, 1); curX += wa;
+          ctx.fillStyle = PALETTE.cream; ctx.fillText(after, curX, 1);
+        } else {
+          ctx.fillStyle = PALETTE.cream;
+          ctx.fillText(sub.text, 0, 1, maxW - 10);
+        }
+        ctx.restore();
+      }
+
+      // ---------------- Subtle Bottom Progress Bar ----------------
+      function drawTimelineBar(W, H, t) {
+        const bw = W - 64;
+        const x = 32;
+        const y = H - 12;
+        ctx.save();
+        fillStrokeRR(x, y, bw, 4, 2, 'rgba(19, 78, 58, 0.14)', null);
+        fillStrokeRR(x, y, bw * clamp(t / DURATION), 4, 2, PALETTE.greenBright, null);
+        ctx.restore();
+      }
+
+      // ---------------- Master Render Function ----------------
+      function render(t) {
+        t = clamp(t, 0, DURATION);
+        state.t = t;
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        if (t < 5) renderScene1(W, H, t);
+        else if (t < 10) renderScene2(W, H, t);
+        else if (t < 17) renderScene3(W, H, t);
+        else if (t < 23) renderScene4(W, H, t);
+        else renderScene5(W, H, t);
+
+        drawGrain(W, H);
+        drawSubtitles(W, H, t);
+        drawTimelineBar(W, H, t);
+
+        // Update UI readouts
+        timeDisplay.textContent = `${t.toFixed(1).padStart(4, '0')} / 30.0s`;
+        scrubber.value = t;
+        const activeScene = SCENES.find(s => t >= s.start && t < s.end) || SCENES[4];
+        voScript.textContent = `"${activeScene.vo}"`;
+        sceneButtons.forEach(btn => {
+          const st = Number(btn.dataset.time);
+          btn.classList.toggle('current', st === activeScene.start);
+        });
+      }
+
+      // ---------------- Web Audio Upbeat Electronic BGM + Synced SFX ----------------
+      let audioCtx = null;
+      let masterGain = null;
+      let mediaDest = null;
+      let voSource = null;
+      let bgmNodes = [];
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = state.bgmEnabled ? 0.85 : 0;
+          masterGain.connect(audioCtx.destination);
+          mediaDest = audioCtx.createMediaStreamDestination();
+          masterGain.connect(mediaDest);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function stopAudio() {
+        bgmNodes.forEach(n => {
+          try { n.stop?.(); n.disconnect?.(); } catch {}
+        });
+        bgmNodes = [];
+        if (voSource) {
+          try { voSource.stop(); voSource.disconnect(); } catch {}
+          voSource = null;
+        }
+      }
+
+      function scheduleTrack(startOffset = 0) {
+        ensureAudio();
+        stopAudio();
+        const now = audioCtx.currentTime + 0.04;
+
+        // Play uploaded VO if present
+        if (state.voBuffer) {
+          const src = audioCtx.createBufferSource();
+          src.buffer = state.voBuffer;
+          const g = audioCtx.createGain();
+          g.gain.value = 1.0;
+          src.connect(g);
+          g.connect(masterGain);
+          if (startOffset < state.voBuffer.duration) {
+            src.start(now, startOffset);
+          }
+          voSource = src;
+        }
+
+        if (!state.bgmEnabled) return;
+
+        // Warm upbeat electronic backing (116 BPM, F major / D minor9 feel)
+        const bpm = 116;
+        const beat = 60 / bpm;
+        const chords = [
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [196.00, 246.94, 293.66, 392.00], // G6
+        ];
+
+        const bgmGain = audioCtx.createGain();
+        // Duck BGM nicely when user uploads VO
+        bgmGain.gain.value = state.voBuffer ? 0.16 : 0.34;
+        bgmGain.connect(masterGain);
+        bgmNodes.push(bgmGain);
+
+        const totalBeats = Math.floor(DURATION / beat);
+        for (let b = 0; b < totalBeats; b++) {
+          const bt = b * beat;
+          if (bt < startOffset) continue;
+          const when = now + (bt - startOffset);
+          const chord = chords[Math.floor(b / 4) % chords.length];
+
+          // Gentle kick on 1 & 3
+          if (b % 2 === 0 && bt < 28.8) {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.frequency.setValueAtTime(125, when);
+            osc.frequency.exponentialRampToValueAtTime(42, when + 0.12);
+            g.gain.setValueAtTime(0.32, when);
+            g.gain.exponentialRampToValueAtTime(0.001, when + 0.16);
+            osc.connect(g); g.connect(bgmGain);
+            osc.start(when); osc.stop(when + 0.17);
+            bgmNodes.push(osc);
+          }
+
+          // Light marimba-like electronic pluck arpeggio
+          if (bt < 29.0) {
+            const note = chord[b % chord.length] * (b % 8 >= 4 ? 1 : 1);
+            const osc = audioCtx.createOscillator();
+            osc.type = 'triangle';
+            const g = audioCtx.createGain();
+            osc.frequency.setValueAtTime(note, when);
+            g.gain.setValueAtTime(0.001, when);
+            g.gain.linearRampToValueAtTime(0.14, when + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, when + beat * 0.85);
+            osc.connect(g); g.connect(bgmGain);
+            osc.start(when); osc.stop(when + beat * 0.9);
+            bgmNodes.push(osc);
+
+            // Offbeat sparkle
+            if (bt + beat * 0.5 < 29.0) {
+              const s2 = audioCtx.createOscillator();
+              s2.type = 'sine';
+              const g2 = audioCtx.createGain();
+              s2.frequency.setValueAtTime(chord[(b + 2) % chord.length] * 2, when + beat * 0.5);
+              g2.gain.setValueAtTime(0.055, when + beat * 0.5);
+              g2.gain.exponentialRampToValueAtTime(0.001, when + beat * 0.9);
+              s2.connect(g2); g2.connect(bgmGain);
+              s2.start(when + beat * 0.5); s2.stop(when + beat * 0.92);
+              bgmNodes.push(s2);
+            }
+          }
+        }
+
+        // Synced SFX helper
+        const chime = (timeSec, freq, dur = 0.24, vol = 0.16, type = 'sine') => {
+          if (timeSec < startOffset) return;
+          const when = now + (timeSec - startOffset);
+          const osc = audioCtx.createOscillator();
+          osc.type = type;
+          const g = audioCtx.createGain();
+          osc.frequency.setValueAtTime(freq, when);
+          g.gain.setValueAtTime(vol, when);
+          g.gain.exponentialRampToValueAtTime(0.001, when + dur);
+          osc.connect(g); g.connect(bgmGain);
+          osc.start(when); osc.stop(when + dur + 0.02);
+          bgmNodes.push(osc);
+        };
+
+        // Scene 01 alert thud
+        chime(2.5, 196, 0.25, 0.24, 'sawtooth');
+        chime(2.6, 155, 0.3, 0.2, 'triangle');
+        // Scene 02 app merge pops
+        chime(5.8, 523.25, 0.16, 0.15);
+        chime(6.05, 659.25, 0.16, 0.15);
+        chime(6.3, 783.99, 0.16, 0.15);
+        chime(6.55, 1046.5, 0.26, 0.18);
+        // Logo chord
+        chime(7.7, 523.25, 0.7, 0.12);
+        chime(7.75, 659.25, 0.7, 0.11);
+        chime(7.8, 783.99, 0.75, 0.11);
+        // Scene 03 notification ding
+        chime(14.95, 880, 0.18, 0.2);
+        chime(15.08, 1318.5, 0.36, 0.18);
+        // Scene 04 recall chime
+        chime(21.2, 659.25, 0.18, 0.16);
+        chime(21.32, 987.77, 0.35, 0.16);
+        // Scene 05 final warm brand chord
+        chime(25.9, 261.63, 1.8, 0.16, 'triangle');
+        chime(25.95, 392.00, 1.8, 0.14, 'triangle');
+        chime(26.0, 523.25, 1.9, 0.13);
+        chime(26.06, 659.25, 2.0, 0.12);
+      }
+
+      // ---------------- Playback Loop ----------------
+      function tick(perf) {
+        if (!state.playing) return;
+        const dt = Math.min(0.1, (perf - state.lastPerf) / 1000);
+        state.lastPerf = perf;
+        const next = state.t + dt;
+        if (next >= DURATION) {
+          render(DURATION);
+          pause();
+          return;
+        }
+        render(next);
+        requestAnimationFrame(tick);
+      }
+
+      function play(from = state.t) {
+        if (from >= DURATION - 0.05) from = 0;
+        state.t = from;
+        state.playing = true;
+        state.lastPerf = performance.now();
+        playBtn.textContent = '⏸ Pause';
+        scheduleTrack(from);
+        requestAnimationFrame(tick);
+      }
+
+      function pause() {
+        state.playing = false;
+        playBtn.textContent = '▶ Play 30s';
+        stopAudio();
+      }
+
+      function showStatus(msg, isShow = true) {
+        statusBar.textContent = msg;
+        statusBar.classList.toggle('show', isShow);
+      }
+
+      function setAspect(aspect) {
+        state.aspect = aspect;
+        if (aspect === '9:16') {
+          canvas.width = 720;
+          canvas.height = 1280;
+          ratio916.classList.add('active');
+          ratio169.classList.remove('active');
+        } else {
+          canvas.width = 1280;
+          canvas.height = 720;
+          ratio169.classList.add('active');
+          ratio916.classList.remove('active');
+        }
+        render(state.t);
+      }
+
+      // ---------------- One-Click Video Export (.webm) ----------------
+      async function exportVideo() {
+        if (state.exporting) return;
+        state.exporting = true;
+        exportBtn.disabled = true;
+        exportBtn.textContent = '● Recording 30s…';
+        showStatus('Recording real-time 30s video with audio & subtitles. Keep this tab open until it downloads!');
+
+        try {
+          pause();
+          render(0);
+          ensureAudio();
+          const canvasStream = canvas.captureStream(30);
+          const tracks = [...canvasStream.getVideoTracks()];
+          if (mediaDest && mediaDest.stream.getAudioTracks().length) {
+            tracks.push(...mediaDest.stream.getAudioTracks());
+          }
+          const combined = new MediaStream(tracks);
+          const mimeCandidates = [
+            'video/webm;codecs=vp9,opus',
+            'video/webm;codecs=vp8,opus',
+            'video/webm',
+          ];
+          const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+          const rec = new MediaRecorder(combined, mimeType ? { mimeType, videoBitsPerSecond: 6000000 } : undefined);
+          const chunks = [];
+          rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+          const done = new Promise(resolve => { rec.onstop = resolve; });
+          rec.start(200);
+          play(0);
+
+          await new Promise(resolve => {
+            const check = setInterval(() => {
+              if (!state.playing || state.t >= DURATION - 0.05) {
+                clearInterval(check);
+                resolve();
+              }
+            }, 150);
+          });
+          setTimeout(() => rec.stop(), 180);
+          await done;
+
+          const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `smritiLife-30s-${state.aspect === '9:16' ? 'reels' : 'landscape'}.webm`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          showStatus('✅ Video exported! Check your Downloads folder (.webm plays in Chrome/Edge/VLC and uploads directly to Reels/YouTube/FB).');
+        } catch (err) {
+          showStatus('❌ Export error: ' + err.message);
+        } finally {
+          state.exporting = false;
+          exportBtn.disabled = false;
+          exportBtn.textContent = '⬇ Export Video (.webm)';
+        }
+      }
+
+      // ---------------- Event Listeners ----------------
+      playBtn.addEventListener('click', () => state.playing ? pause() : play());
+      restartBtn.addEventListener('click', () => play(0));
+      muteBtn.addEventListener('click', () => {
+        state.bgmEnabled = !state.bgmEnabled;
+        bgmToggle.checked = state.bgmEnabled;
+        muteBtn.textContent = state.bgmEnabled ? '🔊 Music On' : '🔇 Muted';
+        if (masterGain) masterGain.gain.value = state.bgmEnabled ? 0.85 : 0;
+        if (state.playing) scheduleTrack(state.t);
+      });
+      bgmToggle.addEventListener('change', () => {
+        state.bgmEnabled = bgmToggle.checked;
+        muteBtn.textContent = state.bgmEnabled ? '🔊 Music On' : '🔇 Muted';
+        if (masterGain) masterGain.gain.value = state.bgmEnabled ? 0.85 : 0;
+        if (state.playing) scheduleTrack(state.t);
+      });
+      subToggle.addEventListener('change', () => { state.showSubs = subToggle.checked; render(state.t); });
+      grainToggle.addEventListener('change', () => { state.grainEnabled = grainToggle.checked; render(state.t); });
+      websiteInput.addEventListener('input', () => { state.website = websiteInput.value; render(state.t); });
+      ratio169.addEventListener('click', () => setAspect('16:9'));
+      ratio916.addEventListener('click', () => setAspect('9:16'));
+      scrubber.addEventListener('input', () => {
+        const wasPlaying = state.playing;
+        if (wasPlaying) pause();
+        render(Number(scrubber.value));
+      });
+      sceneButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = Number(btn.dataset.time);
+          render(st + 0.05);
+          if (state.playing) play(st);
+        });
+      });
+      exportBtn.addEventListener('click', exportVideo);
+
+      voFile.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          ensureAudio();
+          const buf = await file.arrayBuffer();
+          state.voBuffer = await audioCtx.decodeAudioData(buf);
+          voInfo.textContent = `✅ Loaded: ${file.name} (${state.voBuffer.duration.toFixed(1)}s). BGM will auto-duck underneath your voiceover!`;
+          if (state.playing) scheduleTrack(state.t);
+        } catch (err) {
+          voInfo.textContent = '❌ Could not decode audio file. Please use MP3 or WAV.';
+        }
+      });
+
+      // URL params for deterministic verification & screenshot captures
+      const params = new URLSearchParams(location.search);
+      if (params.get('capture') === '1') document.body.classList.add('capture-mode');
+      if (params.get('ratio') === '9:16') setAspect('9:16');
+      if (params.get('site')) { state.website = params.get('site'); websiteInput.value = state.website; }
+      const initT = params.has('t') ? Number(params.get('t')) : 2.95;
+
+      // Render immediately, then re-render once Google Fonts load
+      render(initT);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => render(state.t));
+      }
+
+      // Expose hook for automated frame capture
+      window.__smriti = { render, setAspect, state, DURATION };
+    })();
+  </script>
+</body>
+</html>
